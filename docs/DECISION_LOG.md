@@ -2,7 +2,7 @@
 
 ## Basis for review
 
-The [master brief](PROJECT_CONTEXT.md) establishes a reusable multi-business product, an internal founding team first, PostgreSQL, assisted automation, source attribution, human control, a near-zero development budget and an authorized pilot as part of operational MVP acceptance. The current assignment ends at the local Phase 0.1 documentation checkpoint.
+The [master brief](PROJECT_CONTEXT.md) establishes a reusable multi-business product, an internal founding team first, PostgreSQL, assisted automation, source attribution, human control, a near-zero development budget and an authorized pilot as part of operational MVP acceptance.
 
 **Review on 2026-12-13** · The founder and technical architect accepted the technology stack, modular monolith, multi-business design and MVP roadmap in principle. D01–D10 preserve the Phase 0 reasoning. Specific providers, limits, deployment plans and implementation tasks still require the applicable approvals. D11–D14 describe the proposed Phase 0.1 refinements. Record subsequent decisions by approver, date, ID, reason and affected documents.
 
@@ -29,7 +29,7 @@ The [master brief](PROJECT_CONTEXT.md) establishes a reusable multi-business pro
 
 | When | Decision to record | Proposed starting position |
 | --- | --- | --- |
-| Before Phase 1 | Finish documentation review, resolve objections to D01–D14 and authorize task 1A. | Authorize only the local foundation stage. Keep all provider spend and sending disabled. |
+| Phase 1 entry, 2026-12-13 | Founder approved the architectural direction for implementation and authorized Task 1A only. | Local FastAPI foundation and reviewable pull request. External providers, spend, deployment and subsequent tasks require separate approval. |
 | Before using business data | Confirm founder access, workspace operators, reviewers, whether self-approval is allowed, MFA and identity provider. | Explicit membership for each business, separate reviewer for pilot outreach, MFA for privileged actions. |
 | Before discovery | Choose one PortVerity segment, geography, offer, success measure and lawful source. Supply verified product claims and a second unrelated workspace description. | Test one narrow segment first. Measure qualified conversations and demos, then paying conversions and acquisition cost. Use synthetic records until source terms are reviewed. |
 | Before remote processing | Select providers, models, data region, processor terms, retention windows, recovery targets and credentials owner. | Minimize inputs. Hold any transfer with unresolved rights, retention or residency. |
