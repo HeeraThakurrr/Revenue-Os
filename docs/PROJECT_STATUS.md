@@ -1,16 +1,33 @@
 # RevenueOS project status
 
-**Task 1A · Backend foundation, 2026-12-13.** The founder approved the Phase 0 and 0.1 architecture for implementation and authorized Task 1A on `feat/1a-fastapi-health`. External provider integrations, paid services and live outreach remain unapproved.
+**Task 1B · Frontend foundation, 2026-12-13.** Verified that PR #1 was squash-merged and that `main` contained the FastAPI foundation at `8b1a282dfc564eced24b32b21c9e65683626a015`. The founder authorized the frontend and a pull request from `feat/1b-frontend-foundation`. Merge, further implementation, external integrations, paid services and outreach require separate approval.
 
 | Area | Status | Evidence or next action |
 | --- | --- | --- |
 | Requirements | Received and preserved | The founder supplied `RevenueOs_Instructions.md` after initial inspection. All 16 sections are in [project context](PROJECT_CONTEXT.md). |
 | Architecture and safety | Detailed controls proposed | Review the [decision log](DECISION_LOG.md), [system boundaries and costs](ARCHITECTURE.md), [schema](DATABASE_DESIGN.md), [AI contracts](AI_AGENT_DESIGN.md) and [security gates](SECURITY.md). |
 | Delivery plan | Planned | The [roadmap](DEVELOPMENT_ROADMAP.md) breaks phases 1–5 into independently reviewable tasks and defers phases 6–7. |
-| Implementation | Task 1A verified locally | Packaged Python backend and one stateless liveness route. See the [local instructions](../README.md). |
+| Implementation | Task 1A merged, Task 1B verified locally | Next.js welcome page and live status view backed by the existing FastAPI route. See the [local instructions](../README.md). |
 | Design review | Documentation verified | [Capacity planning](CAPACITY_PLANNING.md) covers four illustrative scenarios. [Failure modes](FAILURE_MODES.md) defines eleven future drills. Capacity, recovery and isolation require runtime verification. |
 | Operational MVP | All 12 criteria pending | [Acceptance matrix](TESTING_STRATEGY.md). Live pilot evidence requires separate authorization. |
-| Next task | 1B proposed, awaiting approval | Next.js, TypeScript and Tailwind shell with a typed health view. Verify healthy and unavailable states, a locked npm install, type checks, production build and browser behavior. |
+| Next task | 1C proposed, awaiting approval | Local PostgreSQL in Compose, SQLAlchemy sessions, an Alembic baseline and runtime roles. Verify a fresh and repeated upgrade, then show readiness failing while liveness stays available on database loss. |
+
+## Task 1B verification
+
+The web app lives in `apps/web/`. Verification used Node.js 24.22.3, npm 11.19.1, Next.js 16.5.1, React 19.3.1, TypeScript 6.0.3, Tailwind CSS 4.3.5, ESLint 10.17.0 and Playwright 1.66.0 with local Chromium 156. The [manifest](../apps/web/package.json) pins direct dependencies. The [lockfile](../apps/web/package-lock.json) pins the dependency tree.
+
+| Check | Observed result |
+| --- | --- |
+| `npm ci` | Installed 201 packages. Repeating the install preserved the lockfile SHA-256. |
+| `npm run typecheck` and `npm run lint` | Next.js route generation and strict TypeScript passed. ESLint passed with zero warnings. |
+| `npm run build` | Passed with FastAPI stopped. The root route renders on demand. |
+| `npm run dev` and `npm run start` | Both served HTTP 200 on loopback. The production page used `no-store`. A keyboard refresh advanced the check time. |
+| `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:e2e` | 16 passed across desktop and mobile. Real FastAPI showed Online, then Unavailable on refresh after shutdown. The browser requested only the web origin. The test server used an isolated API port. |
+| Failure fixtures | HTTP 201, 503, redirects, malformed JSON, an incorrect status, extra fields and a stalled body all showed Unavailable. The adapter ignored a browser-supplied destination and kept the API origin and diagnostics out of the page. |
+| Visual review | Captured healthy and unavailable states at 1280 and 390 pixels wide. Checked the unavailable layout at 320 and 768 pixels as well. |
+| `uv run --frozen pytest -q` in `backend/` | Both existing tests passed. The API code and public OpenAPI settings are unchanged. |
+
+The page reports a snapshot on load or manual refresh. Frontend status means the page rendered. Backend status measures process liveness only. There is no background polling, dependency readiness, authentication, workspace data or business functionality. Browser coverage is limited to Chromium, including mobile emulation. The [temporary health type](DECISION_LOG.md) requires manual synchronization until client generation is available.
 
 ## Task 1A verification
 
