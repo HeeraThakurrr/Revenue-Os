@@ -1,16 +1,30 @@
 # RevenueOS project status
 
-**Phase 0.1 · Final documentation review, 2026-12-13.** The founder and technical architect accepted the stack, modular monolith, multi-business approach and MVP roadmap in principle. The checkpoint covers documentation and repository hygiene. Task 1A awaits explicit approval.
+**Task 1A · Backend foundation, 2026-12-13.** The founder approved the Phase 0 and 0.1 architecture for implementation and authorized Task 1A on `feat/1a-fastapi-health`. External provider integrations, paid services and live outreach remain unapproved.
 
 | Area | Status | Evidence or next action |
 | --- | --- | --- |
 | Requirements | Received and preserved | The founder supplied `RevenueOs_Instructions.md` after initial inspection. All 16 sections are in [project context](PROJECT_CONTEXT.md). |
 | Architecture and safety | Detailed controls proposed | Review the [decision log](DECISION_LOG.md), [system boundaries and costs](ARCHITECTURE.md), [schema](DATABASE_DESIGN.md), [AI contracts](AI_AGENT_DESIGN.md) and [security gates](SECURITY.md). |
 | Delivery plan | Planned | The [roadmap](DEVELOPMENT_ROADMAP.md) breaks phases 1–5 into independently reviewable tasks and defers phases 6–7. |
-| Implementation | Documentation and Git exclusions only | The application, database, workers, live integrations and infrastructure are unimplemented. |
+| Implementation | Task 1A verified locally | Packaged Python backend and one stateless liveness route. See the [local instructions](../README.md). |
 | Design review | Documentation verified | [Capacity planning](CAPACITY_PLANNING.md) covers four illustrative scenarios. [Failure modes](FAILURE_MODES.md) defines eleven future drills. Capacity, recovery and isolation require runtime verification. |
 | Operational MVP | All 12 criteria pending | [Acceptance matrix](TESTING_STRATEGY.md). Live pilot evidence requires separate authorization. |
-| Next task | Awaiting review | Approve or revise the design and scope of 1A, a local FastAPI liveness endpoint with two tests and a frozen dependency lock. |
+| Next task | 1B proposed, awaiting approval | Next.js, TypeScript and Tailwind shell with a typed health view. Verify healthy and unavailable states, a locked npm install, type checks, production build and browser behavior. |
+
+## Task 1A verification
+
+From `backend/`, Python 3.12.14 and uv 0.13.9 installed the packaged `revenueos` project. Runtime dependencies are FastAPI 0.168.0 and Uvicorn 0.56.0. The development group contains Pytest 9.2.0 and HTTPX 0.29.0. The build backend is uv_build 0.13.9.
+
+| Check | Observed result |
+| --- | --- |
+| `uv lock --check` | Passed. The lock matched the manifest. |
+| `uv sync --locked` | Passed and repeated. A fresh environment also installed with `uv sync --locked --offline` from the populated cache. The SHA-256 of `uv.lock` stayed identical. |
+| `uv run --frozen pytest -q` | Two tests passed. GET returned 200 with the exact JSON object and POST returned 405. Both also passed in the fresh environment with warnings treated as errors and Python network connections and DNS lookups blocked. |
+| `uv run --frozen uvicorn revenueos.main:app --host 127.0.0.1 --port 8004` | Local startup succeeded. The server was stopped after the requests and the port was verified closed. |
+| `curl --fail --silent --show-error http://127.0.0.1:8004/health/live` | Returned `{"status":"ok"}`. Separate header checks confirmed GET 200 with JSON and POST 405 with `Allow: GET`. |
+
+The default uv cache was read-only in the cloud sandbox. Verification used the ignored `.uv-cache/` directory and the system certificate store. The tests use HTTPX's ASGI transport in process. The endpoint reports process liveness only. Database readiness, authentication, workers, business logic, frontend and provider integrations are outside this task. No credentials or paid resources are needed.
 
 ## Inspection on 2026-12-13 UTC
 
@@ -46,4 +60,4 @@ The review found gaps in workspace binding across reused connections, stale job 
 
 The documentation check compared the master brief with the original upload, parsed all 13 Markdown files, checked 74 relative links and reran both schema examples, malformed variants and configuration checks. Git ignore checks covered common secrets, dependency directories, environment files, database dumps and tracked examples. The review covered document contents and proposed controls. All 12 operational MVP criteria still require application evidence.
 
-The initial local `main` checkpoint contains the original twelve deliverables, two new design documents and [Git exclusions](../.gitignore). The remote returned no refs during review. A remote base branch is needed for subsequent pull requests. After explicit founder authorization, recheck remote history and publish the reviewed local `main` through Codex Cloud if the remote is still empty. See [Git workflow](../AGENTS.md). Publication and Task 1A remain separate decisions.
+The original twelve deliverables, two additional design documents and [Git exclusions](../.gitignore) were published to GitHub on `main`. The remote default branch and Task 1A base were verified at [292e846](https://github.com/HeeraThakurrr/Revenue-Os/commit/292e846a5a39216583b8d75e0fa919a95afdc080). Subsequent work uses the [feature branch and pull request workflow](../AGENTS.md).

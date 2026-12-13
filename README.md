@@ -2,9 +2,36 @@
 
 RevenueOS is a proposed sales operating system for founders who run several businesses. Each business has its own products, customer profiles, evidence, leads, campaigns, sender identities, budgets and policies. The first pilot would help PortVerity find paying customers. A second business must use the same onboarding screens and application code.
 
-**Phase 0.1 · Documentation checkpoint.** The founder and technical architect accepted the stack, modular monolith, multi-business approach and MVP roadmap in principle. Final review and authorization for Task 1A are pending. This repository currently contains design documents and safe configuration examples.
+**Task 1A · Backend foundation.** The Phase 0 architecture is approved for implementation. The first working slice is a stateless FastAPI liveness endpoint. The sales workflow below is planned. External providers and paid services still require approval.
 
-## The first useful workflow
+## Run the backend locally
+
+Use Python 3.12 and uv. From the repository root, install the locked project and its test dependencies into `backend/.venv`.
+
+```sh
+cd backend
+uv lock --check
+uv sync --locked
+```
+
+The first installation needs package registry access or a populated cache. If the default uv cache is read-only, run `export UV_CACHE_DIR=.uv-cache` from `backend/` before running uv. The project needs no environment file or service credentials.
+
+Run the in-process HTTPX tests and start Uvicorn from `backend/`.
+
+```sh
+uv run --frozen pytest -q
+uv run --frozen uvicorn revenueos.main:app --host 127.0.0.1 --port 8004
+```
+
+In another terminal, check the running server.
+
+```sh
+curl --fail --silent --show-error http://127.0.0.1:8004/health/live
+```
+
+`GET /health/live` returns HTTP 200 with exactly `{"status":"ok"}`. It checks only whether the API process can answer a request. `POST /health/live` returns HTTP 405. Stop the server with Ctrl+C in its terminal.
+
+## Planned sales workflow
 
 1. Select a workspace, describe the offer and define an ideal customer profile (ICP).
 2. Run a bounded search through an approved source. Inspect each company’s provenance and merge only deterministic matches.
